@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from "vue";
+import { computed, onMounted, onUnmounted } from "vue";
+import { useCartStore } from "@/stores/cartStore";
 
 const props = defineProps({
   product: {
@@ -8,9 +9,11 @@ const props = defineProps({
   },
   ctaLabel: {
     type: String,
-    default: "Buy Now",
+    default: "Add to Cart",
   },
 });
+
+const cartStore = useCartStore();
 
 const formattedPrice = computed(() =>
   new Intl.NumberFormat("en-US", {
@@ -23,6 +26,22 @@ const stockLabel = computed(() =>
   props.product.stock > 0 ? `${props.product.stock} in stock` : "Out of stock",
 );
 const stockClass = computed(() => (props.product.stock > 0 ? "badge-success" : "badge-error"));
+
+const handleAddToCart = () => {
+  // Add to cart only if stock is available
+  // Note: Stock is read-only and NOT modified by cart operations
+  if (props.product.stock > 0) {
+    cartStore.addToCart(props.product);
+  }
+};
+
+onMounted(() => {
+  console.log("[ProductView] Mounted");
+});
+
+onUnmounted(() => {
+  console.log("[ProductView] Unmounted");
+});
 </script>
 
 <template>
@@ -44,7 +63,7 @@ const stockClass = computed(() => (props.product.stock > 0 ? "badge-success" : "
       <span class="badge" :class="stockClass">{{ stockLabel }}</span>
     </div>
 
-    <button class="btn btn-primary btn-wide" :disabled="product.stock === 0">
+    <button class="btn btn-primary btn-wide" :disabled="product.stock === 0" @click="handleAddToCart">
       {{ ctaLabel }}
     </button>
   </article>
